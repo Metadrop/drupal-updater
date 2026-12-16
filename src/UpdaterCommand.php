@@ -500,7 +500,14 @@ Update includes:
     ];
 
     if (!empty(array_intersect($drupal_packages, $this->packagesToUpdate))) {
-      $this->packagesToUpdate[] = 'drupal/core*';
+      // Update core dependencies first.
+      array_unshift($this->packagesToUpdate, 'drupal/core*');
+
+      // Remove any packages that start with `drupal/core`.
+      unset($this->packagesToUpdate['drupal/core']);
+      $this->packagesToUpdate = array_filter($this->packagesToUpdate, function ($package) {
+        return strpos($package, 'drupal/core-') !== 0;
+      });
     }
 
     $this->output->writeln(implode("\n", $this->packagesToUpdate));
